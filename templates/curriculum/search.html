@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/curriculum.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt; Search Results
+</div>
+
+<h1>Search Results</h1>
+
+<form action="{% url 'curriculum:search' %}" method="get" class="search-form">
+    <div class="search-input-group">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search lessons, chapters..." class="search-input">
+        <select name="type" class="search-select">
+            <option value="all" {% if content_type == 'all' %}selected{% endif %}>All</option>
+            <option value="lessons" {% if content_type == 'lessons' %}selected{% endif %}>Lessons</option>
+            <option value="chapters" {% if content_type == 'chapters' %}selected{% endif %}>Chapters</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+    </div>
+</form>
+
+{% if query %}
+    {% if lessons or chapters %}
+        <div class="search-results">
+            {% if chapters %}
+            <section class="search-section">
+                <h2>Chapters ({{ chapters.count }})</h2>
+                {% for chapter in chapters %}
+                <div class="card search-result-item">
+                    <h3>
+                        <a href="{% url 'curriculum:chapter_detail' chapter.course.slug chapter.slug %}">
+                            {{ chapter.title }}
+                        </a>
+                    </h3>
+                    <p>{{ chapter.summary|truncatechars:150 }}</p>
+                    <p class="result-meta">
+                        Course: <a href="{% url 'curriculum:course_detail' chapter.course.slug %}">{{ chapter.course.title }}</a>
+                    </p>
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+            
+            {% if lessons %}
+            <section class="search-section">
+                <h2>Lessons ({{ lessons.count }})</h2>
+                {% for lesson in lessons %}
+                <div class="card search-result-item">
+                    <h3>
+                        <a href="{% url 'curriculum:lesson_detail' lesson.chapter.course.slug lesson.chapter.slug lesson.slug %}">
+                            {{ lesson.title }}
+                        </a>
+                    </h3>
+                    <p>{{ lesson.content_body|truncatechars:150 }}</p>
+                    <p class="result-meta">
+                        Chapter: <a href="{% url 'curriculum:chapter_detail' lesson.chapter.course.slug lesson.chapter.slug %}">{{ lesson.chapter.title }}</a>
+                        | Course: <a href="{% url 'curriculum:course_detail' lesson.chapter.course.slug %}">{{ lesson.chapter.course.title }}</a>
+                    </p>
+                </div>
+                {% endfor %}
+            </section>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <h2>No Results Found</h2>
+            <p>No lessons or chapters found matching "{{ query }}".</p>
+            <p>Try different keywords or use fewer words.</p>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="card empty-state">
+        <h2>Start Searching</h2>
+        <p>Enter a search term to find lessons and chapters.</p>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.search-form {
+    margin-bottom: 2rem;
+}
+.search-input-group {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 600px;
+}
+.search-input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+.search-select {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+}
+.search-section {
+    margin-bottom: 2rem;
+}
+.search-section h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3498db;
+}
+.search-result-item {
+    margin-bottom: 1rem;
+}
+.search-result-item h3 {
+    margin-bottom: 0.5rem;
+}
+.search-result-item h3 a {
+    color: #2c3e50;
+    text-decoration: none;
+}
+.search-result-item h3 a:hover {
+    color: #3498db;
+}
+.result-meta {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-top: 0.5rem;
+}
+.result-meta a {
+    color: #3498db;
+}
+</style>
+{% endblock %}

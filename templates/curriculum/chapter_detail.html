@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ chapter.title }} - {{ course.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/curriculum.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chapter-layout">
+    <aside class="chapter-sidebar">
+        <div class="sidebar-content">
+            <h3>{{ course.title }}</h3>
+            <ul class="chapter-outline">
+                {% for ch in chapters %}
+                <li class="{% if ch.id == chapter.id %}active{% endif %}">
+                    <a href="{% url 'curriculum:chapter_detail' course.slug ch.slug %}">
+                        <span class="chapter-num">{{ forloop.counter }}</span>
+                        {{ ch.title }}
+                    </a>
+                    {% if ch.id == chapter.id %}
+                    <ul class="lesson-outline">
+                        {% for lesson in ch.lessons.all %}
+                        <li class="{% if lesson.id == current_lesson.id %}active{% endif %}">
+                            <a href="{% url 'curriculum:lesson_detail' course.slug ch.slug lesson.slug %}">
+                                {{ lesson.title }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+    
+    <main class="chapter-main">
+        <div class="breadcrumbs">
+            <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+            <a href="{% url 'curriculum:course_detail' course.slug %}">{{ course.title }}</a> &gt;
+            {{ chapter.title }}
+        </div>
+
+        <h1>{{ chapter.title }}</h1>
+        <div class="card">
+            <p>{{ chapter.summary }}</p>
+        </div>
+
+        <h2>Lessons</h2>
+        {% if lessons %}
+            <ul class="lesson-list">
+            {% for lesson in lessons %}
+                <li>
+                    <a href="{% url 'curriculum:lesson_detail' course.slug chapter.slug lesson.slug %}">
+                        <strong>{{ forloop.counter }}. {{ lesson.title }}</strong>
+                        <span class="lesson-meta">({{ lesson.estimated_minutes }} min)</span>
+                    </a>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No lessons available for this chapter yet.</p>
+        {% endif %}
+
+        <div class="navigation">
+            <a href="{% url 'curriculum:course_detail' course.slug %}" class="btn btn-secondary">Back to Course</a>
+        </div>
+    </main>
+</div>
+{% endblock %}

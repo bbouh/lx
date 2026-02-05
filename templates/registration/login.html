@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/registration.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt; Login
+</div>
+
+<h1>Login</h1>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        
+        <div class="form-group">
+            <label for="id_username">Username:</label>
+            <input type="text" name="username" id="id_username" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_password">Password:</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        
+        <button type="submit" class="btn">Login</button>
+        <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    
+    <p style="margin-top: 1rem;">
+        Don't have an account? <a href="#">Contact your instructor</a> to get access.
+    </p>
+</div>
+{% endblock %}

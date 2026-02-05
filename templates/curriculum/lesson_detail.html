@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} - {{ chapter.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/curriculum.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' course.slug %}">{{ course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' course.slug chapter.slug %}">{{ chapter.title }}</a> &gt;
+    {{ lesson.title }}
+</div>
+
+<h1>{{ lesson.title }}</h1>
+<div class="card content">
+    {{ lesson.content_body|linebreaks }}
+</div>
+
+<p class="lesson-meta">Estimated time: {{ lesson.estimated_minutes }} minutes</p>
+
+{% if user.is_authenticated %}
+    <form action="{% url 'progress:mark_complete' lesson.id %}" method="post" style="margin: 1rem 0;">
+        {% csrf_token %}
+        <button type="submit" class="btn" style="background: #27ae60;">Mark as Complete</button>
+    </form>
+{% endif %}
+
+<div class="navigation">
+    {% if prev_lesson %}
+        <a href="{% url 'curriculum:lesson_detail' course.slug chapter.slug prev_lesson.slug %}" class="btn btn-secondary">
+            &larr; Previous: {{ prev_lesson.title }}
+        </a>
+    {% else %}
+        <span></span>
+    {% endif %}
+
+    {% if next_lesson %}
+        <a href="{% url 'curriculum:lesson_detail' course.slug chapter.slug next_lesson.slug %}" class="btn">
+            Next: {{ next_lesson.title }} &rarr;
+        </a>
+    {% else %}
+        <a href="{% url 'curriculum:chapter_detail' course.slug chapter.slug %}" class="btn">
+            Back to Chapter
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

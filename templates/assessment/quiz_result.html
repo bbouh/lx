@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quiz Result - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' quiz.chapter.course.slug %}">{{ quiz.chapter.course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' quiz.chapter.course.slug quiz.chapter.slug %}">{{ quiz.chapter.title }}</a> &gt;
+    <a href="{% url 'assessment:quiz_detail' quiz.chapter.course.id quiz.chapter.slug quiz.slug %}">{{ quiz.title }}</a> &gt;
+    Result
+</div>
+
+<h1>Quiz Result: {{ quiz.title }}</h1>
+
+<div class="card result-card {% if attempt.passed %}result-correct{% else %}result-incorrect{% endif %}">
+    <div class="result-header">
+        {% if attempt.passed %}
+        <h2>Congratulations! You Passed!</h2>
+        <div class="result-icon">✓</div>
+        {% else %}
+        <h2>Keep Trying!</h2>
+        <div class="result-icon">✗</div>
+        {% endif %}
+    </div>
+    
+    <div class="result-score">
+        <span class="score">{{ attempt.total_score }}</span>
+        <span class="max-score">/ {{ max_score }} ({{ percentage }}%)</span>
+    </div>
+    
+    <p class="passing-info">Passing Score: {{ quiz.passing_score }}%</p>
+</div>
+
+<h2>Question Review</h2>
+
+{% for answer in answers %}
+<div class="card {% if answer.is_correct %}answer-correct{% else %}answer-incorrect{% endif %}">
+    <div class="question-header">
+        <span class="question-number">Question {{ forloop.counter }}</span>
+        <span class="badge {% if answer.is_correct %}badge-success{% else %}badge-danger{% endif %}">
+            {{ answer.score_awarded }}/{{ answer.question.points }}
+        </span>
+    </div>
+    
+    <div class="question-text">
+        {{ answer.question.question_text }}
+    </div>
+    
+    <div class="your-answer">
+        <strong>Your Answer:</strong>
+        {% if answer.selected_choices.exists %}
+            <ul>
+            {% for choice in answer.selected_choices.all %}
+                <li>{{ choice.text }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            {{ answer.text_answer|default:"No answer" }}
+        {% endif %}
+    </div>
+    
+    {% if not answer.is_correct %}
+    <div class="correct-answer">
+        <strong>Correct Answer:</strong>
+        {% with correct=answer.question.choices.filter %}
+            {% for choice in correct %}
+                {% if choice.is_correct %}
+                    {{ choice.text }}{% if not forloop.last %}, {% endif %}
+                {% endif %}
+            {% endfor %}
+        {% endwith %}
+    </div>
+    {% endif %}
+    
+    {% if answer.question.explanation %}
+    <div class="explanation">
+        <strong>Explanation:</strong>
+        {{ answer.question.explanation|linebreaks }}
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+
+<div class="result-actions">
+    <a href="{% url 'assessment:quiz_detail' quiz.chapter.course.id quiz.chapter.slug quiz.slug %}" class="btn">Back to Quiz</a>
+    <a href="{% url 'curriculum:chapter_detail' quiz.chapter.course.slug quiz.chapter.slug %}" class="btn btn-secondary">Back to Chapter</a>
+</div>
+{% endblock %}

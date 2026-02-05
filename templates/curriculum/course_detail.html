@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/curriculum.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt; {{ course.title }}
+</div>
+
+<h1>{{ course.title }}</h1>
+<div class="card">
+    <p>{{ course.description }}</p>
+    <p><strong>Level:</strong> {{ course.level_range }}</p>
+    <p><strong>Total Chapters:</strong> {{ chapters|length }}</p>
+    
+    {% if user.is_authenticated %}
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'progress:enroll_course' course.id %}" class="btn">Start Course</a>
+            <a href="{% url 'progress:progress_dashboard' %}" class="btn btn-secondary">My Progress</a>
+        </div>
+    {% endif %}
+</div>
+
+<h2>Chapters</h2>
+{% if chapters %}
+    {% for chapter in chapters %}
+    <div class="card">
+        <h3>
+            <span>{{ forloop.counter }}.</span>
+            <a href="{% url 'curriculum:chapter_detail' course.slug chapter.slug %}">{{ chapter.title }}</a>
+        </h3>
+        <p>{{ chapter.summary }}</p>
+        <p class="lesson-meta"><strong>Lessons:</strong> {{ chapter.lessons.count }}</p>
+        <a href="{% url 'curriculum:chapter_detail' course.slug chapter.slug %}" class="btn">View Chapter</a>
+    </div>
+    {% endfor %}
+{% else %}
+    <p>No chapters available for this course yet.</p>
+{% endif %}
+{% endblock %}

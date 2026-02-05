@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Taking: {{ quiz.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+{% if quiz.time_limit_minutes %}
+<div class="quiz-timer" id="quiz-timer">
+    Time: {{ quiz.time_limit_minutes }}:00
+</div>
+{% endif %}
+
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' course.slug %}">{{ course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' course.slug quiz.chapter.slug %}">{{ quiz.chapter.title }}</a> &gt;
+    {{ quiz.title }}
+</div>
+
+<h1>{{ quiz.title }}</h1>
+
+<form method="post" action="{% url 'assessment:quiz_submit' attempt.id %}">
+    {% csrf_token %}
+    
+    {% for question in questions %}
+    <div class="quiz-question">
+        <div class="question-text">
+            {{ forloop.counter }}. {{ question.question_text }}
+        </div>
+        <div class="question-meta">
+            {{ question.get_question_type_display }} · {{ question.points }} points
+        </div>
+        
+        {% if question.question_type == 'mcq' %}
+        <div class="choices-list">
+            {% for choice in question.choices.all|dictsort:"order_index" %}
+            <div class="choice-item">
+                <input type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="q{{ question.id }}_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif question.question_type == 'multi_select' %}
+        <div class="choices-list">
+            <p class="help-text">Select all that apply:</p>
+            {% for choice in question.choices.all|dictsort:"order_index" %}
+            <div class="choice-item">
+                <input type="checkbox" name="question_{{ question.id }}" id="q{{ question.id }}_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="q{{ question.id }}_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif question.question_type == 'true_false' %}
+        <div class="choices-list">
+            {% for choice in question.choices.all|dictsort:"order_index" %}
+            <div class="choice-item">
+                <input type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="q{{ question.id }}_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <div class="form-group">
+            <label for="question_{{ question.id }}">Your Answer:</label>
+            <textarea name="question_{{ question.id }}" id="question_{{ question.id }}" rows="3" class="form-control"></textarea>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    
+    <button type="submit" class="btn">Submit Quiz</button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+{% if quiz.time_limit_minutes %}
+<script>
+let timeRemaining = {{ quiz.time_limit_minutes }} * 60;
+const timerElement = document.getElementById('quiz-timer');
+
+function updateTimer() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    timerElement.textContent = `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    if (timeRemaining <= 0) {
+        document.querySelector('form').submit();
+    }
+    timeRemaining--;
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+</script>
+{% endif %}
+{% endblock %}

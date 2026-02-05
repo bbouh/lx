@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Exercise Result - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' exercise.chapter.course.slug %}">{{ exercise.chapter.course.title }}</a> &gt;
+    <a href="{% url 'assessment:exercise_detail' exercise.chapter.course.id exercise.chapter.slug exercise.slug %}">{{ exercise.title }}</a> &gt;
+    Result
+</div>
+
+<h1>Exercise Result</h1>
+
+<div class="card result-card {% if attempt.is_correct %}result-correct{% else %}result-incorrect{% endif %}">
+    <div class="result-header">
+        {% if attempt.is_correct %}
+        <h2>Correct!</h2>
+        <div class="result-icon">✓</div>
+        {% else %}
+        <h2>Incorrect</h2>
+        <div class="result-icon">✗</div>
+        {% endif %}
+    </div>
+    
+    <div class="result-score">
+        <span class="score">{{ attempt.score }}</span>
+        <span class="max-score">/ {{ exercise.max_score }}</span>
+    </div>
+    
+    <div class="result-feedback">
+        <h3>Feedback</h3>
+        <p>{{ attempt.feedback|linebreaks }}</p>
+    </div>
+    
+    <div class="result-details">
+        <p><strong>Your Answer:</strong> {{ attempt.submitted_answer }}</p>
+        <p><strong>Attempted:</strong> {{ attempt.created_at|date:"M d, Y H:i" }}</p>
+    </div>
+</div>
+
+<div class="result-actions">
+    <a href="{% url 'assessment:exercise_detail' exercise.chapter.course.id exercise.chapter.slug exercise.slug %}" class="btn">Try Again</a>
+    <a href="{% url 'assessment:exercise_history' exercise.id %}" class="btn btn-secondary">View All Attempts</a>
+    <a href="{% url 'curriculum:chapter_detail' exercise.chapter.course.slug exercise.chapter.slug %}" class="btn btn-secondary">Back to Chapter</a>
+</div>
+{% endblock %}

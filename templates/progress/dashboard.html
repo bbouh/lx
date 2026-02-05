@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Progress - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/progress.css' %}">
+{% endblock %}
+
+{% block content %}
+<h1>My Learning Progress</h1>
+
+{% if progress_data %}
+    {% for data in progress_data %}
+    <div class="card enrollment-card" data-progress="{{ data.course_percent }}" data-enrollment="{{ data.enrollment.id }}">
+        <div class="enrollment-header">
+            <div class="enrollment-info">
+                <h2>{{ data.course.title }}</h2>
+                <p>{{ data.completed_lessons }} of {{ data.total_lessons }} lessons completed</p>
+                {% if data.next_lesson %}
+                <p class="next-lesson">
+                    <span class="label">Next up:</span>
+                    <a href="{% url 'curriculum:lesson_detail' data.course.slug data.next_lesson.chapter.slug data.next_lesson.slug %}">
+                        {{ data.next_lesson.title }}
+                    </a>
+                </p>
+                {% endif %}
+            </div>
+            <div class="enrollment-progress">
+                <div class="progress-circle progress-circle-{% if data.course_percent == 100 %}complete{% elif data.course_percent > 0 %}partial{% else %}empty{% endif %}">
+                    {{ data.course_percent }}%
+                </div>
+            </div>
+        </div>
+        
+        <div class="chapter-progress-list">
+            {% for chapter_data in data.chapters %}
+            <div class="chapter-progress-card">
+                <div class="chapter-progress-header">
+                    <span class="chapter-progress-title">{{ chapter_data.chapter.title }}</span>
+                    <span class="chapter-progress-stats">{{ chapter_data.completed }}/{{ chapter_data.total }} lessons</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar progress-bar-{% if chapter_data.completed == chapter_data.total %}complete{% else %}partial{% endif %}" data-target="{% widthratio chapter_data.completed chapter_data.total 100 %}"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="enrollment-actions">
+            {% if data.next_lesson %}
+            <a href="{% url 'curriculum:lesson_detail' data.course.slug data.next_lesson.chapter.slug data.next_lesson.slug %}" class="btn">Continue Learning</a>
+            {% else %}
+            <a href="{% url 'curriculum:course_detail' data.course.slug %}" class="btn">View Course</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card empty-state">
+        <h2>No Enrolled Courses</h2>
+        <p>You haven't enrolled in any courses yet.</p>
+        <a href="{% url 'curriculum:course_list' %}" class="btn">Browse Courses</a>
+    </div>
+{% endif %}
+{% endblock %}

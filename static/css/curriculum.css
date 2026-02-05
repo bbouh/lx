@@ -1,0 +1,178 @@
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.course-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.chapter-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.chapter-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+.chapter-number {
+    color: #3498db;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.lesson-number {
+    color: #7f8c8d;
+    margin-right: 0.5rem;
+}
+.lesson-title {
+    color: #2c3e50;
+}
+.lesson-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s;
+}
+.lesson-item:last-child {
+    border-bottom: none;
+}
+.lesson-item:hover {
+    background: #f8f9fa;
+}
+.lesson-item a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+.lesson-item a:hover {
+    color: #3498db;
+}
+.lesson-duration {
+    color: #95a5a6;
+    font-size: 0.9rem;
+}
+.lesson-complete-btn {
+    background: #27ae60;
+    border: none;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+}
+.lesson-complete-btn:hover {
+    background: #219a52;
+}
+.lesson-complete-btn:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+}
+.back-link {
+    color: #7f8c8d;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.back-link:hover {
+    color: #3498db;
+}
+
+/* Chapter Sidebar Styles */
+.chapter-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+}
+.chapter-sidebar {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1rem;
+    height: fit-content;
+    position: sticky;
+    top: 1rem;
+}
+.sidebar-content h3 {
+    font-size: 1rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+}
+.chapter-outline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.chapter-outline > li {
+    margin-bottom: 0.5rem;
+}
+.chapter-outline > li > a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    color: #2c3e50;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+.chapter-outline > li > a:hover {
+    background: #f8f9fa;
+}
+.chapter-outline > li.active > a {
+    background: #e8f4fc;
+    color: #3498db;
+    font-weight: 500;
+}
+.chapter-num {
+    width: 24px;
+    height: 24px;
+    background: #3498db;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+.chapter-outline > li.active > .chapter-num {
+    background: #3498db;
+}
+.lesson-outline {
+    list-style: none;
+    padding: 0 0 0 2rem;
+    margin: 0.5rem 0;
+}
+.lesson-outline li {
+    margin-bottom: 0.25rem;
+}
+.lesson-outline li a {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    color: #7f8c8d;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-radius: 4px;
+}
+.lesson-outline li a:hover {
+    background: #f8f9fa;
+    color: #2c3e50;
+}
+.lesson-outline li.active a {
+    background: #e8f4fc;
+    color: #3498db;
+}
+@media (max-width: 768px) {
+    .chapter-layout {
+        grid-template-columns: 1fr;
+    }
+    .chapter-sidebar {
+        position: static;
+    }
+}

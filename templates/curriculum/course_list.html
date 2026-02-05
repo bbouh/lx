@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Courses - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/curriculum.css' %}">
+{% endblock %}
+
+{% block content %}
+<h1>Available Courses</h1>
+
+{% if courses %}
+    {% for course in courses %}
+    <div class="card">
+        <h2>{{ course.title }}</h2>
+        <p>{{ course.description }}</p>
+        <p><strong>Level:</strong> {{ course.level_range }}</p>
+        <p><strong>Chapters:</strong> {{ course.chapters.count }}</p>
+        <a href="{% url 'curriculum:course_detail' course.slug %}" class="btn">View Course</a>
+    </div>
+    {% endfor %}
+{% else %}
+    <p>No courses available at the moment.</p>
+{% endif %}
+{% endblock %}

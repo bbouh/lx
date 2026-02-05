@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attempt History - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' exercise.chapter.course.slug %}">{{ exercise.chapter.course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' exercise.chapter.course.slug exercise.chapter.slug %}">{{ exercise.chapter.title }}</a> &gt;
+    <a href="{% url 'assessment:exercise_detail' exercise.chapter.course.id exercise.chapter.slug exercise.slug %}">{{ exercise.title }}</a> &gt;
+    History
+</div>
+
+<h1>Attempt History: {{ exercise.title }}</h1>
+
+<div class="card">
+    <p><strong>Exercise:</strong> {{ exercise.title }}</p>
+    <p><strong>Chapter:</strong> {{ exercise.chapter.title }}</p>
+    <p><strong>Total Attempts:</strong> {{ attempts.count }}</p>
+    <p><strong>Best Score:</strong> 
+        {% with best_attempt=attempts.first %}
+        {% if best_attempt %}
+        {{ best_attempt.score }}/{{ exercise.max_score }}
+        {% else %}
+        -
+        {% endif %}
+        {% endwith %}
+    </p>
+</div>
+
+{% if attempts %}
+<table class="attempts-table">
+    <thead>
+        <tr>
+            <th>Attempt</th>
+            <th>Your Answer</th>
+            <th>Score</th>
+            <th>Result</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for attempt in attempts %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ attempt.submitted_answer|truncatechars:50 }}</td>
+            <td>{{ attempt.score }}/{{ exercise.max_score }}</td>
+            <td>
+                {% if attempt.is_correct %}
+                <span class="badge badge-success">Correct</span>
+                {% else %}
+                <span class="badge badge-danger">Incorrect</span>
+                {% endif %}
+            </td>
+            <td>{{ attempt.created_at|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="card">
+    <p>No attempts yet. <a href="{% url 'assessment:exercise_detail' exercise.chapter.course.id exercise.chapter.slug exercise.slug %}">Try the exercise!</a></p>
+</div>
+{% endif %}
+
+<div class="navigation">
+    <a href="{% url 'assessment:exercise_detail' exercise.chapter.course.id exercise.chapter.slug exercise.slug %}" class="btn">Back to Exercise</a>
+</div>
+{% endblock %}

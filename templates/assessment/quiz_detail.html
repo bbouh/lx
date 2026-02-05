@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' course.slug %}">{{ course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' course.slug quiz.chapter.slug %}">{{ quiz.chapter.title }}</a> &gt;
+    {{ quiz.title }}
+</div>
+
+<h1>{{ quiz.title }}</h1>
+
+<div class="card quiz-info-card">
+    <div class="quiz-meta">
+        <p><strong>Chapter:</strong> {{ quiz.chapter.title }}</p>
+        <p><strong>Questions:</strong> {{ quiz.questions.count }}</p>
+        <p><strong>Time Limit:</strong> {% if quiz.time_limit_minutes %}{{ quiz.time_limit_minutes }} minutes{% else %}No limit{% endif %}</p>
+        <p><strong>Attempts Allowed:</strong> {{ quiz.attempts_allowed }}</p>
+        <p><strong>Passing Score:</strong> {{ quiz.passing_score }}%</p>
+    </div>
+    
+    {% if last_attempt %}
+    <div class="last-quiz-attempt">
+        <h3>Your Previous Attempt</h3>
+        <p>
+            Score: <strong>{{ last_attempt.total_score }}/{{ max_score }}</strong>
+            ({{ percentage }}%)
+            {% if last_attempt.passed %}
+            <span class="badge badge-success">Passed</span>
+            {% else %}
+            <span class="badge badge-danger">Failed</span>
+            {% endif %}
+        </p>
+        <p>Attempted: {{ last_attempt.submitted_at|date:"M d, Y H:i" }}</p>
+        <a href="{% url 'assessment:quiz_history' course.id quiz.chapter.slug quiz.slug %}" class="btn btn-secondary">View All Attempts</a>
+    </div>
+    {% endif %}
+    
+    <div class="quiz-actions">
+        {% if can_attempt %}
+            <a href="{% url 'assessment:quiz_start' course.id quiz.chapter.slug quiz.slug %}" class="btn">Start Quiz</a>
+        {% else %}
+            <p class="no-attempts">You have used all {{ quiz.attempts_allowed }} attempts for this quiz.</p>
+        {% endif %}
+        <a href="{% url 'curriculum:chapter_detail' course.slug quiz.chapter.slug %}" class="btn btn-secondary">Back to Chapter</a>
+    </div>
+</div>
+{% endblock %}

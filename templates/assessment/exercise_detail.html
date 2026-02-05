@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ exercise.title }} - Linux Mastery{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/assessment.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{% url 'curriculum:course_list' %}">Courses</a> &gt;
+    <a href="{% url 'curriculum:course_detail' course.slug %}">{{ course.title }}</a> &gt;
+    <a href="{% url 'curriculum:chapter_detail' course.slug exercise.chapter.slug %}">{{ exercise.chapter.title }}</a> &gt;
+    {{ exercise.title }}
+</div>
+
+<h1>{{ exercise.title }}</h1>
+
+<div class="card exercise-card">
+    <div class="exercise-meta">
+        <span class="badge badge-{{ exercise.difficulty }}">{{ exercise.get_difficulty_display }}</span>
+        <span class="badge">{{ exercise.get_exercise_type_display }}</span>
+        <span class="score-info">Max Score: {{ exercise.max_score }}</span>
+    </div>
+    
+    <div class="exercise-prompt">
+        {{ exercise.prompt|linebreaks }}
+    </div>
+    
+    {% if last_attempt %}
+    <div class="last-attempt">
+        <h3>Your Previous Attempt</h3>
+        <p>
+            Score: <strong>{{ last_attempt.score }}/{{ exercise.max_score }}</strong>
+            {% if last_attempt.is_correct %}
+            <span class="badge badge-success">Correct</span>
+            {% else %}
+            <span class="badge badge-danger">Incorrect</span>
+            {% endif %}
+        </p>
+        <p>Attempted: {{ last_attempt.created_at|date:"M d, Y H:i" }}</p>
+        <a href="{% url 'assessment:exercise_history' exercise.id %}" class="btn btn-secondary">View All Attempts</a>
+    </div>
+    {% endif %}
+    
+    <form action="{% url 'assessment:submit_exercise' exercise.id %}" method="post">
+        {% csrf_token %}
+        
+        {% if exercise.exercise_type == 'mcq' %}
+        <div class="choices-list">
+            {% for choice in choices %}
+            <div class="choice-item">
+                <input type="radio" name="answer" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="choice_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif exercise.exercise_type == 'multi_select' %}
+        <div class="choices-list">
+            <p class="help-text">Select all that apply:</p>
+            {% for choice in choices %}
+            <div class="choice-item">
+                <input type="checkbox" name="answer" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="choice_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% elif exercise.exercise_type == 'true_false' %}
+        <div class="choices-list">
+            {% for choice in choices %}
+            <div class="choice-item">
+                <input type="radio" name="answer" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                <label for="choice_{{ choice.id }}">{{ choice.text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <div class="form-group">
+            <label for="answer">Your Answer:</label>
+            <textarea name="answer" id="answer" rows="4" class="form-control" placeholder="Type your answer here..."></textarea>
+        </div>
+        {% endif %}
+        
+        <button type="submit" class="btn">Submit Answer</button>
+    </form>
+</div>
+
+<div class="navigation">
+    <a href="{% url 'curriculum:chapter_detail' course.slug exercise.chapter.slug %}" class="btn btn-secondary">
+        Back to Chapter
+    </a>
+</div>
+{% endblock %}
